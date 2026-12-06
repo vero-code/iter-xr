@@ -23,10 +23,13 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.iterxr.app.CASTLE_VOLUME_ID
+import com.iterxr.app.CASTLE_VOLUME_TAG
 import com.iterxr.app.data.CastleRegion
 import com.iterxr.app.data.LightingMood
 import com.iterxr.app.state.IterXRAppState
 import com.iterxr.app.state.IterXRTab
+import com.pico.spatial.ui.platform.containers.LocalSpatialNavigator
 import com.pico.spatial.ui.design.Button
 import com.pico.spatial.ui.design.ButtonDefaults
 import com.pico.spatial.ui.design.Chip
@@ -46,6 +49,7 @@ import com.pico.spatial.ui.design.textStyle
 
 @Composable
 fun ExploreCastlesPage(state: IterXRAppState) {
+    val navigator = LocalSpatialNavigator.current
     val castles = state.filteredCastles
     val selectedCastle = state.selectedCastle
     val selectedSuite = state.selectedSuite
@@ -94,6 +98,29 @@ fun ExploreCastlesPage(state: IterXRAppState) {
                         )
                     },
                 )
+                Button(
+                    onClick = {
+                        if (state.is3DShowcaseOpen) {
+                            navigator.closeWindowContainer(CASTLE_VOLUME_ID, tag = CASTLE_VOLUME_TAG)
+                        } else {
+                            navigator.openWindowContainer(CASTLE_VOLUME_ID, tag = CASTLE_VOLUME_TAG)
+                        }
+                    },
+                    size = ButtonDefaults.Regular,
+                    colors = if (state.is3DShowcaseOpen) {
+                        ButtonDefaults.buttonColors(
+                            containerColor = PicoTheme.colorScheme.passable,
+                            contentColor = PicoTheme.colorScheme.labelPrimaryLight,
+                        )
+                    } else {
+                        ButtonDefaults.buttonColors(
+                            containerColor = PicoTheme.colorScheme.interaction,
+                            contentColor = PicoTheme.colorScheme.labelPrimaryLight,
+                        )
+                    },
+                ) {
+                    Text(if (state.is3DShowcaseOpen) "3D Showcase Active" else "Inspect in 3D")
+                }
             }
         }
 

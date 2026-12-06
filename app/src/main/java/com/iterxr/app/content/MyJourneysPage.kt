@@ -17,9 +17,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.iterxr.app.CASTLE_VOLUME_ID
+import com.iterxr.app.CASTLE_VOLUME_TAG
 import com.iterxr.app.data.CastleCatalog
 import com.iterxr.app.state.IterXRAppState
 import com.iterxr.app.state.IterXRTab
+import com.pico.spatial.ui.platform.containers.LocalSpatialNavigator
 import com.pico.spatial.ui.design.Button
 import com.pico.spatial.ui.design.ButtonDefaults
 import com.pico.spatial.ui.design.Chip
@@ -29,6 +32,7 @@ import com.pico.spatial.ui.design.Text
 
 @Composable
 fun MyJourneysPage(state: IterXRAppState) {
+    val navigator = LocalSpatialNavigator.current
     val reservations = state.reservations
 
     Column(
@@ -171,10 +175,13 @@ fun MyJourneysPage(state: IterXRAppState) {
                                         state.selectCastle(castle)
                                         state.selectedMood = booking.mood
                                         state.activeTab = IterXRTab.EXPLORE
+                                        if (!state.is3DShowcaseOpen) {
+                                            navigator.openWindowContainer(CASTLE_VOLUME_ID, tag = CASTLE_VOLUME_TAG)
+                                        }
                                     },
                                     size = ButtonDefaults.Small,
                                 ) {
-                                    Text("Inspect Castle")
+                                    Text("Inspect in 3D")
                                 }
                                 Button(
                                     onClick = { state.cancelReservation(booking.passCode) },

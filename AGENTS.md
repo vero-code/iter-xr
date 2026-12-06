@@ -6,7 +6,7 @@
 See [DESIGN.md](DESIGN.md) for the full design record and roadmap.
 
 ## Architecture & Container Choice
-- **Template:** `planar` (`DefaultWindowContainer` + `PicoTheme`), ready to open a secondary `Form.Volumetric` 3D Castle Showcase window (`CastleVolume`) via `LocalSpatialNavigator`.
+- **Multi-Container Spatial Architecture:** Primary `planar` window (`IterXRMainWindow`, `DefaultWindowContainer` + `PicoTheme`) + secondary transparent `Form.Volumetric` 3D Castle Showcase (`CastleVolume`, `enableMaterialBackground = false`, `Placement.right`) opened via `LocalSpatialNavigator` and sharing a single `IterXRAppState`.
 - **Package / Application ID:** `com.iterxr.app`
 - **Launch Activity:** `.platform.LaunchActivity` (`SpatialLaunchActivity`)
 - **Spatial SDK BOM:** `com.pico.spatial:bom:6.3.4` (`gradle/libs.versions.toml`), aligned with `Knowledge: 6.3`.
@@ -19,9 +19,11 @@ See [DESIGN.md](DESIGN.md) for the full design record and roadmap.
 ## Key Files
 - `app/src/main/java/com/iterxr/app/platform/SpatialApplication.kt` — `Application` calling `launch(::mainApp)`
 - `app/src/main/java/com/iterxr/app/platform/LaunchActivity.kt` — `SpatialLaunchActivity` entry
-- `app/src/main/java/com/iterxr/app/Main.kt` — `SpatialAppScope` holding shared `IterXRAppState` and `DefaultWindowContainer { PicoTheme { IterXRShell(appState) } }`
-- `app/src/main/java/com/iterxr/app/state/IterXRState.kt` — Shared `@Stable` app state (filters, castle/suite/mood selection, nights/guests, reservations, concierge matching)
+- `app/src/main/java/com/iterxr/app/Main.kt` — `SpatialAppScope` holding shared `IterXRAppState`, `DefaultWindowContainer` (`IterXRMainWindow`), and transparent `Form.Volumetric` `WindowContainer` (`CastleVolume`)
+- `app/src/main/java/com/iterxr/app/state/IterXRState.kt` — Shared `@Stable` app state (filters, castle/suite/mood selection, nights/guests, 3D showcase state, reservations, concierge matching)
 - `app/src/main/java/com/iterxr/app/data/CastleData.kt` — Curated European castle dataset (4 castles × 3 suites, lighting moods, amenities, itineraries, concierge presets)
+- `app/src/main/java/com/iterxr/app/scene/CastleDioramaBuilder.kt` — Procedural Spatial ECS 3D diorama builder for all 4 European castles (PBR materials, dynamic Morning/Sunset/Night lighting & emissive windows, clickable 3D suite hotspot beacons with `CollisionComponent` + `InteractableComponent` + `HoverEffectComponent`)
+- `app/src/main/java/com/iterxr/app/content/CastleVolumePage.kt` — `Form.Volumetric` 3D showcase with `SpatialView`, tap-to-select 3D suite beacons, drag-to-orbit rotation, smooth auto-turntable, zoom, and floating glassmorphic `AttachmentPanel` HUD
 - `app/src/main/java/com/iterxr/app/content/IterXRShell.kt` — Native PICO SpatialUI `TabBar` ornament (*Explore*, *AI Concierge*, *My Journeys*)
 - `app/src/main/java/com/iterxr/app/content/ExploreCastlesPage.kt` — SpatialUI booking studio (`SearchField`, regional `ToggleableChip`, `SegmentControl` lighting mood, suite selector, `NumberField` steppers, checkout)
 - `app/src/main/java/com/iterxr/app/content/ConciergePage.kt` — AI Royal Concierge (interactive Demo Mode + bespoke 2-day itineraries, ready for Gemini API)
@@ -46,12 +48,11 @@ See [DESIGN.md](DESIGN.md) for the full design record and roadmap.
   pico-cli.cmd emulator stop --adb-device emulator-5554 --format json
   ```
 
-## Verified Baseline (Milestone 2)
+## Verified Baseline (Milestone 3)
 - `./gradlew.bat assembleDebug testDebugUnitTest` passed (all 4 unit tests in `IterXRStateTest` green).
-- SpatialUI check passed across all 11 Gradle/Kotlin files (zero Material/Material3 imports or hardcoded hex colors).
-- Verified end-to-end on `IterXR_Dev` (`emulator-5554`): `interact query` published complete native accessibility semantics; `interact act` verified live booking (*Issue Royal Pass* → `ITER-VAL-4821`) and tab switching (*Explore*, *AI Concierge*, *My Journeys (1)*) with zero crash-buffer entries and visually verified screenshots.
+- SpatialUI check passed across all 13 Gradle/Kotlin files (zero Material/Material3 imports or hardcoded UI hex colors).
+- Verified end-to-end on `IterXR_Dev` (`emulator-5554`): `Inspect in 3D` opens transparent `CastleVolume` (`Form.Volumetric`) directly to the right of `IterXRMainWindow` with the floating 3D *Chateau de Valombre* diorama, glowing Sunset windows, floating 3D Suite Hotspot beacons, and glassmorphic `AttachmentPanel` HUD; zero crash-buffer entries.
 
 ## Natural Next Evolution Paths
-1. **Milestone 3 — 3D Volumetric Castle Showcase (`CastleVolume`):** Add `Form.Volumetric` container opened via `LocalSpatialNavigator` sharing `IterXRAppState`, with interactive 3D castle miniatures, 360° rotation, clickable 3D room hotspots, and Morning/Sunset/Night lighting synced with `selectedMood`.
-2. **Milestone 4 — Frontier AI Royal Concierge:** Connect live Gemini API (structured JSON actions + BYOK/env key + existing offline Demo Mode fallback) to recommend castles, highlight suites, switch mood lighting, and build custom itineraries.
-3. **Milestone 5 — Polish & Submission:** Spatial ambient audio, layered launcher icon (`pico-project-icon`), `spatial-accessibility` project/runtime audits, GitHub Release APK, and <3 min emulator demo video.
+1. **Milestone 4 — Frontier AI Royal Concierge:** Connect live Gemini API (structured JSON actions + BYOK/env key + existing offline Demo Mode fallback) to recommend castles, highlight suites in 3D, switch mood lighting, and build custom itineraries.
+2. **Milestone 5 — Polish & Submission:** Spatial ambient audio, layered 3D launcher icon (`pico-project-icon`), `spatial-accessibility` project/runtime audits, `README.md`, GitHub Release APK, and <3 min emulator demo video.

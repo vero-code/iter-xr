@@ -32,6 +32,7 @@ class IterXRAppState {
 
     var nights by mutableIntStateOf(2)
     var guests by mutableIntStateOf(2)
+    var is3DShowcaseOpen by mutableStateOf(false)
 
     var lastConfirmedPassCode by mutableStateOf<String?>(null)
 
