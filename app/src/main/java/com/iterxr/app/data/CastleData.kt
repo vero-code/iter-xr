@@ -58,7 +58,11 @@ data class ConciergeSuggestion(
     val suiteId: String,
     val recommendedMood: LightingMood,
     val recommendedNights: Int,
+    val recommendedGuests: Int = 2,
     val rationale: String,
+    val customItineraryDays: List<String> = emptyList(),
+    val spatialHighlightNote: String = "",
+    val sourceLabel: String = "Offline Demo Mode",
 )
 
 object CastleCatalog {
@@ -244,7 +248,9 @@ object CastleCatalog {
             suiteId = "dorn_watchtower",
             recommendedMood = LightingMood.TORCHLIT_NIGHT,
             recommendedNights = 2,
+            recommendedGuests = 2,
             rationale = "Eilean Dorn Keep pairs 13th-century Scottish stone walls with crackling peat hearths and clear northern skies from the Stargazing Watchtower.",
+            spatialHighlightNote = "Inspect the brass observatory dome on the Seaward Keep under Torchlit Night lighting.",
         ),
         ConciergeSuggestion(
             prompt = "Dramatic alpine castle with snow peaks and thermal spa",
@@ -252,7 +258,9 @@ object CastleCatalog {
             suiteId = "falk_thermal",
             recommendedMood = LightingMood.MORNING,
             recommendedNights = 3,
+            recommendedGuests = 2,
             rationale = "Burg Falkenstein perches directly on a Tyrolean cliffside, and the Vaulted Thermal Sanctuary lets you soak in warm mineral water facing alpine peaks.",
+            spatialHighlightNote = "Rotate to the West Cliff Wing to see the glowing turquoise mineral thermal terrace.",
         ),
         ConciergeSuggestion(
             prompt = "Romantic French Renaissance chateau for wine & gardens",
@@ -260,7 +268,9 @@ object CastleCatalog {
             suiteId = "valombre_turret",
             recommendedMood = LightingMood.GOLDEN_SUNSET,
             recommendedNights = 2,
+            recommendedGuests = 2,
             rationale = "Chateau de Valombre shines at Golden Sunset—complete with moat gardens, private Loire cellar tastings, and the 360° Lantern Turret Suite.",
+            spatialHighlightNote = "Tap the North Spire beacon above the twin slate turrets overlooking the blue moat.",
         ),
         ConciergeSuggestion(
             prompt = "Sun-drenched Italian medieval hilltop escape with wine vault",
@@ -268,7 +278,9 @@ object CastleCatalog {
             suiteId = "sol_bell",
             recommendedMood = LightingMood.GOLDEN_SUNSET,
             recommendedNights = 3,
+            recommendedGuests = 2,
             rationale = "Castello di Solterra crowns a cypress-lined Tuscan ridge with a 12th-century underground wine vault and a duplex Campanile Bell Suite.",
+            spatialHighlightNote = "Inspect the tall Campanile Bell Tower glowing above the terracotta cloister and cypress drive.",
         ),
     )
 

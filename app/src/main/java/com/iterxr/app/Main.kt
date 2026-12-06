@@ -18,7 +18,9 @@ const val CASTLE_VOLUME_TAG = "showcase"
 
 fun mainApp(scope: SpatialAppScope) =
     with(scope) {
-        val appState = IterXRAppState()
+        val appState = IterXRAppState().apply {
+            loadPersistedApiKey(scope.context)
+        }
 
         DefaultWindowContainer {
             PicoTheme {

@@ -159,6 +159,15 @@ fun CastleVolumePage(state: IterXRAppState) {
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis,
                                     )
+                                    state.activeSpatialNote?.let { note ->
+                                        Text(
+                                            text = "AI Tip: $note",
+                                            style = PicoTheme.typography.bodySmall,
+                                            color = PicoTheme.colorScheme.interaction,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                        )
+                                    }
                                 }
                                 Button(
                                     onClick = { navigator.closeWindowContainer() },

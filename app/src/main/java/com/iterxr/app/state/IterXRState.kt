@@ -1,11 +1,15 @@
 package com.iterxr.app.state
 
+import android.content.Context
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import com.iterxr.app.BuildConfig
+import com.iterxr.app.ai.ConciergeResult
+import com.iterxr.app.ai.GeminiConciergeClient
 import com.iterxr.app.data.CastleCatalog
 import com.iterxr.app.data.CastleListing
 import com.iterxr.app.data.CastleRegion
@@ -21,7 +25,7 @@ enum class IterXRTab(val label: String) {
 }
 
 @Stable
-class IterXRAppState {
+class IterXRAppState(initialApiKey: String = BuildConfig.GEMINI_API_KEY) {
     var activeTab by mutableStateOf(IterXRTab.EXPLORE)
     var selectedRegion by mutableStateOf(CastleRegion.ALL)
     var searchQuery by mutableStateOf("")
@@ -33,11 +37,18 @@ class IterXRAppState {
     var nights by mutableIntStateOf(2)
     var guests by mutableIntStateOf(2)
     var is3DShowcaseOpen by mutableStateOf(false)
+    var activeSpatialNote by mutableStateOf<String?>(null)
 
     var lastConfirmedPassCode by mutableStateOf<String?>(null)
 
     var conciergeQuery by mutableStateOf("")
     var activeSuggestion by mutableStateOf<ConciergeSuggestion>(CastleCatalog.conciergePresets.first())
+    var isCurating by mutableStateOf(false)
+    var conciergeNotice by mutableStateOf<String?>(null)
+    var geminiApiKey by mutableStateOf(initialApiKey.trim())
+
+    val hasLiveApiKey: Boolean
+        get() = geminiApiKey.isNotBlank()
 
     val reservations = mutableStateListOf<RoyalReservation>()
     private var passCounter = 4820
@@ -69,10 +80,31 @@ class IterXRAppState {
     val totalStayEur: Int
         get() = nightlyRateEur * nights
 
+    fun loadPersistedApiKey(context: Context) {
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val saved = prefs.getString(KEY_GEMINI_API, null)?.trim()
+        if (!saved.isNullOrEmpty()) {
+            geminiApiKey = saved
+        }
+    }
+
+    fun saveApiKey(context: Context, key: String) {
+        val cleaned = key.trim()
+        geminiApiKey = cleaned
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        prefs.edit().putString(KEY_GEMINI_API, cleaned).apply()
+        conciergeNotice = if (cleaned.isNotEmpty()) {
+            "Gemini API key saved — Live Frontier AI mode enabled."
+        } else {
+            "API key cleared — using instant Offline Demo Mode."
+        }
+    }
+
     fun selectCastle(castle: CastleListing) {
         selectedCastleId = castle.id
         selectedSuiteId = castle.suites.first().id
         selectedMood = castle.defaultMood
+        activeSpatialNote = null
         lastConfirmedPassCode = null
         if (guests > selectedSuite.maxGuests) {
             guests = selectedSuite.maxGuests
@@ -123,30 +155,48 @@ class IterXRAppState {
     fun submitConciergePrompt(rawPrompt: String) {
         val text = rawPrompt.trim()
         if (text.isEmpty()) return
-        val lower = text.lowercase()
-        val matched = when {
-            lower.contains("scot") || lower.contains("loch") || lower.contains("star") || lower.contains("hearth") || lower.contains("winter") || lower.contains("highland") ->
-                CastleCatalog.conciergePresets[0]
-            lower.contains("alp") || lower.contains("austria") || lower.contains("snow") || lower.contains("spa") || lower.contains("mountain") || lower.contains("thermal") ->
-                CastleCatalog.conciergePresets[1]
-            lower.contains("france") || lower.contains("loire") || lower.contains("garden") || lower.contains("renaissance") || lower.contains("moat") ->
-                CastleCatalog.conciergePresets[2]
-            lower.contains("italy") || lower.contains("tuscan") || lower.contains("olive") || lower.contains("bell") || lower.contains("sun") || lower.contains("wine") ->
-                CastleCatalog.conciergePresets[3]
-            else -> CastleCatalog.conciergePresets.first()
+        conciergeNotice = null
+        activeSuggestion = GeminiConciergeClient.buildSmartOfflineSuggestion(text)
+    }
+
+    suspend fun requestConciergeCuration(rawPrompt: String) {
+        val text = rawPrompt.trim()
+        if (text.isEmpty()) return
+        isCurating = true
+        conciergeNotice = null
+        try {
+            when (val result = GeminiConciergeClient.curateStay(text, geminiApiKey)) {
+                is ConciergeResult.LiveSuccess -> {
+                    activeSuggestion = result.suggestion
+                    conciergeNotice = null
+                }
+                is ConciergeResult.OfflineFallback -> {
+                    activeSuggestion = result.suggestion
+                    conciergeNotice = result.fallbackNotice
+                }
+            }
+        } finally {
+            isCurating = false
         }
-        activeSuggestion = matched.copy(prompt = text)
     }
 
     fun applySuggestionAndExplore(suggestion: ConciergeSuggestion) {
         val castle = CastleCatalog.findById(suggestion.castleId)
+        val suite = castle.suites.firstOrNull { it.id == suggestion.suiteId } ?: castle.suites.first()
         selectedRegion = CastleRegion.ALL
         searchQuery = ""
         selectedCastleId = castle.id
-        selectedSuiteId = suggestion.suiteId
+        selectedSuiteId = suite.id
         selectedMood = suggestion.recommendedMood
-        nights = suggestion.recommendedNights
+        nights = suggestion.recommendedNights.coerceIn(1, 14)
+        guests = suggestion.recommendedGuests.coerceIn(1, suite.maxGuests)
+        activeSpatialNote = suggestion.spatialHighlightNote.takeIf { it.isNotBlank() }
         lastConfirmedPassCode = null
         activeTab = IterXRTab.EXPLORE
+    }
+
+    companion object {
+        private const val PREFS_NAME = "iterxr_ai_prefs"
+        private const val KEY_GEMINI_API = "gemini_api_key"
     }
 }

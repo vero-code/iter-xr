@@ -20,16 +20,18 @@ See [DESIGN.md](DESIGN.md) for the full design record and roadmap.
 - `app/src/main/java/com/iterxr/app/platform/SpatialApplication.kt` — `Application` calling `launch(::mainApp)`
 - `app/src/main/java/com/iterxr/app/platform/LaunchActivity.kt` — `SpatialLaunchActivity` entry
 - `app/src/main/java/com/iterxr/app/Main.kt` — `SpatialAppScope` holding shared `IterXRAppState`, `DefaultWindowContainer` (`IterXRMainWindow`), and transparent `Form.Volumetric` `WindowContainer` (`CastleVolume`)
-- `app/src/main/java/com/iterxr/app/state/IterXRState.kt` — Shared `@Stable` app state (filters, castle/suite/mood selection, nights/guests, 3D showcase state, reservations, concierge matching)
-- `app/src/main/java/com/iterxr/app/data/CastleData.kt` — Curated European castle dataset (4 castles × 3 suites, lighting moods, amenities, itineraries, concierge presets)
+- `app/src/main/java/com/iterxr/app/ai/SimpleJson.kt` — Zero-dependency RFC-8259 JSON parser/serializer shared by Android runtime and JVM unit tests
+- `app/src/main/java/com/iterxr/app/ai/GeminiConciergeClient.kt` — Live Gemini 2.5 Flash REST client (`responseMimeType = "application/json"`) producing structured castle/suite/mood/itinerary/3D-highlight actions + smart offline Demo Mode fallback
+- `app/src/main/java/com/iterxr/app/state/IterXRState.kt` — Shared `@Stable` app state (filters, castle/suite/mood selection, nights/guests, 3D showcase state, BYOK Gemini API key persisted in `SharedPreferences`, reservations, live/offline AI concierge)
+- `app/src/main/java/com/iterxr/app/data/CastleData.kt` — Curated European castle dataset (4 castles × 3 suites, lighting moods, amenities, itineraries, concierge presets with 3D highlight notes)
 - `app/src/main/java/com/iterxr/app/scene/CastleDioramaBuilder.kt` — Procedural Spatial ECS 3D diorama builder for all 4 European castles (PBR materials, dynamic Morning/Sunset/Night lighting & emissive windows, clickable 3D suite hotspot beacons with `CollisionComponent` + `InteractableComponent` + `HoverEffectComponent`)
-- `app/src/main/java/com/iterxr/app/content/CastleVolumePage.kt` — `Form.Volumetric` 3D showcase with `SpatialView`, tap-to-select 3D suite beacons, drag-to-orbit rotation, smooth auto-turntable, zoom, and floating glassmorphic `AttachmentPanel` HUD
+- `app/src/main/java/com/iterxr/app/content/CastleVolumePage.kt` — `Form.Volumetric` 3D showcase with `SpatialView`, tap-to-select 3D suite beacons, drag-to-orbit rotation, smooth auto-turntable, zoom, and floating glassmorphic `AttachmentPanel` HUD showing live AI architectural tips
 - `app/src/main/java/com/iterxr/app/content/IterXRShell.kt` — Native PICO SpatialUI `TabBar` ornament (*Explore*, *AI Concierge*, *My Journeys*)
-- `app/src/main/java/com/iterxr/app/content/ExploreCastlesPage.kt` — SpatialUI booking studio (`SearchField`, regional `ToggleableChip`, `SegmentControl` lighting mood, suite selector, `NumberField` steppers, checkout)
-- `app/src/main/java/com/iterxr/app/content/ConciergePage.kt` — AI Royal Concierge (interactive Demo Mode + bespoke 2-day itineraries, ready for Gemini API)
-- `app/src/main/java/com/iterxr/app/content/MyJourneysPage.kt` — Confirmed Royal Pass cards (`ITER-...`) with inspect/cancel actions
-- `app/src/main/AndroidManifest.xml` — Planar `WindowContainer` metadata (`IterXRMainWindow`, `1160x700dp`, material background enabled)
-- `app/src/test/java/com/iterxr/app/IterXRStateTest.kt` — Unit tests for filters, pricing, Royal Passes, and concierge matching
+- `app/src/main/java/com/iterxr/app/content/ExploreCastlesPage.kt` — SpatialUI booking studio (`SearchField`, regional `ToggleableChip`, `SegmentControl` lighting mood, suite selector, `NumberField` steppers, checkout, *Inspect in 3D*)
+- `app/src/main/java/com/iterxr/app/content/ConciergePage.kt` — Frontier AI Royal Concierge (Live Gemini 2.5 Flash via `BuildConfig.GEMINI_API_KEY` or in-app BYOK `API Key` drawer + instant Offline Demo Mode + *Launch in 3D & Studio* spatial trigger)
+- `app/src/main/java/com/iterxr/app/content/MyJourneysPage.kt` — Confirmed Royal Pass cards (`ITER-...`) with inspect-in-3D/cancel actions
+- `app/src/main/AndroidManifest.xml` — `INTERNET` permission + Planar `WindowContainer` metadata (`IterXRMainWindow`, `1160x700dp`, material background enabled)
+- `app/src/test/java/com/iterxr/app/IterXRStateTest.kt` & `GeminiConciergeClientTest.kt` — 8 JVM unit tests for filters, pricing, Royal Passes, Gemini JSON envelope/fence parsing, value clamping, and smart offline intent extraction
 - `app/build.gradle.kts` & `gradle/libs.versions.toml` — Gradle config (`compileSdk/minSdk/targetSdk = 35`, Spatial BOM `6.3.4`, `arm64-v8a`)
 
 ## Build, Install, and Run (Windows PowerShell)
@@ -48,11 +50,10 @@ See [DESIGN.md](DESIGN.md) for the full design record and roadmap.
   pico-cli.cmd emulator stop --adb-device emulator-5554 --format json
   ```
 
-## Verified Baseline (Milestone 3)
-- `./gradlew.bat assembleDebug testDebugUnitTest` passed (all 4 unit tests in `IterXRStateTest` green).
-- SpatialUI check passed across all 13 Gradle/Kotlin files (zero Material/Material3 imports or hardcoded UI hex colors).
-- Verified end-to-end on `IterXR_Dev` (`emulator-5554`): `Inspect in 3D` opens transparent `CastleVolume` (`Form.Volumetric`) directly to the right of `IterXRMainWindow` with the floating 3D *Chateau de Valombre* diorama, glowing Sunset windows, floating 3D Suite Hotspot beacons, and glassmorphic `AttachmentPanel` HUD; zero crash-buffer entries.
+## Verified Baseline (Milestone 4)
+- `./gradlew.bat assembleDebug testDebugUnitTest` passed (all 8 unit tests across `IterXRStateTest` and `GeminiConciergeClientTest` green).
+- SpatialUI check passed across all 15 Gradle/Kotlin files (zero Material/Material3 imports or hardcoded UI hex colors).
+- Verified end-to-end on `IterXR_Dev` (`emulator-5554`): AI Concierge tab → alpine preset (*Burg Falkenstein*) → *Launch in 3D & Studio* switched *Explore* to *Burg Falkenstein* (*Vaulted Thermal Sanctuary*, Morning, 3 nights, €1800) AND opened the transparent 3D `CastleVolume` displaying snow-capped alpine peaks, thermal terrace, suite beacon, and AI Tip; zero crash-buffer entries.
 
 ## Natural Next Evolution Paths
-1. **Milestone 4 — Frontier AI Royal Concierge:** Connect live Gemini API (structured JSON actions + BYOK/env key + existing offline Demo Mode fallback) to recommend castles, highlight suites in 3D, switch mood lighting, and build custom itineraries.
-2. **Milestone 5 — Polish & Submission:** Spatial ambient audio, layered 3D launcher icon (`pico-project-icon`), `spatial-accessibility` project/runtime audits, `README.md`, GitHub Release APK, and <3 min emulator demo video.
+1. **Milestone 5 — Polish & Submission:** Spatial ambient audio (hearth/wind/chimes), custom layered 3D launcher icon (`pico-project-icon`), `spatial-accessibility` project/runtime audits, `README.md`, GitHub Release APK, and <3 min emulator demo video.
