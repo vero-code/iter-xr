@@ -10,6 +10,7 @@ import androidx.compose.runtime.setValue
 import com.iterxr.app.BuildConfig
 import com.iterxr.app.ai.ConciergeResult
 import com.iterxr.app.ai.GeminiConciergeClient
+import com.iterxr.app.audio.RoyalAudioEngine
 import com.iterxr.app.data.CastleCatalog
 import com.iterxr.app.data.CastleListing
 import com.iterxr.app.data.CastleRegion
@@ -38,6 +39,7 @@ class IterXRAppState(initialApiKey: String = BuildConfig.GEMINI_API_KEY) {
     var guests by mutableIntStateOf(2)
     var is3DShowcaseOpen by mutableStateOf(false)
     var activeSpatialNote by mutableStateOf<String?>(null)
+    var soundEnabled by mutableStateOf(true)
 
     var lastConfirmedPassCode by mutableStateOf<String?>(null)
 
@@ -100,6 +102,21 @@ class IterXRAppState(initialApiKey: String = BuildConfig.GEMINI_API_KEY) {
         }
     }
 
+    fun toggleSound() {
+        soundEnabled = !soundEnabled
+        RoyalAudioEngine.isEnabled = soundEnabled
+        if (soundEnabled) {
+            RoyalAudioEngine.playBeaconSelectPing()
+        }
+    }
+
+    fun setMood(mood: LightingMood) {
+        if (selectedMood != mood) {
+            selectedMood = mood
+            RoyalAudioEngine.playMoodShiftCue(mood)
+        }
+    }
+
     fun selectCastle(castle: CastleListing) {
         selectedCastleId = castle.id
         selectedSuiteId = castle.suites.first().id
@@ -109,6 +126,7 @@ class IterXRAppState(initialApiKey: String = BuildConfig.GEMINI_API_KEY) {
         if (guests > selectedSuite.maxGuests) {
             guests = selectedSuite.maxGuests
         }
+        RoyalAudioEngine.playBeaconSelectPing()
     }
 
     fun selectSuite(suite: CastleSuite) {
@@ -117,6 +135,7 @@ class IterXRAppState(initialApiKey: String = BuildConfig.GEMINI_API_KEY) {
         if (guests > suite.maxGuests) {
             guests = suite.maxGuests
         }
+        RoyalAudioEngine.playBeaconSelectPing()
     }
 
     fun isCastleReserved(castleId: String): Boolean =
@@ -142,6 +161,7 @@ class IterXRAppState(initialApiKey: String = BuildConfig.GEMINI_API_KEY) {
         )
         reservations.add(0, booking)
         lastConfirmedPassCode = code
+        RoyalAudioEngine.playRoyalPassChime()
         return booking
     }
 

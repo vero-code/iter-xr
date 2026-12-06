@@ -99,6 +99,12 @@ fun ExploreCastlesPage(state: IterXRAppState) {
                     },
                 )
                 Button(
+                    onClick = { state.toggleSound() },
+                    size = ButtonDefaults.Small,
+                ) {
+                    Text(if (state.soundEnabled) "Audio On" else "Muted")
+                }
+                Button(
                     onClick = {
                         if (state.is3DShowcaseOpen) {
                             navigator.closeWindowContainer(CASTLE_VOLUME_ID, tag = CASTLE_VOLUME_TAG)
@@ -335,7 +341,7 @@ fun ExploreCastlesPage(state: IterXRAppState) {
                             LightingMood.entries.forEach { mood ->
                                 SegmentItem(
                                     selected = state.selectedMood == mood,
-                                    onClick = { state.selectedMood = mood },
+                                    onClick = { state.setMood(mood) },
                                     title = { Text(mood.label) },
                                     contentPadding = segSize.itemContentPadding(),
                                     textStyle = segSize.textStyle(),

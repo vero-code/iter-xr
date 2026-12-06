@@ -230,7 +230,7 @@ fun CastleVolumePage(state: IterXRAppState) {
                                     LightingMood.entries.forEach { itemMood ->
                                         SegmentItem(
                                             selected = mood == itemMood,
-                                            onClick = { state.selectedMood = itemMood },
+                                            onClick = { state.setMood(itemMood) },
                                             title = { Text(itemMood.label) },
                                             contentPadding = segSize.itemContentPadding(),
                                             textStyle = segSize.textStyle(),
