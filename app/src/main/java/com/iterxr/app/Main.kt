@@ -1,15 +1,18 @@
 package com.iterxr.app
 
+import com.iterxr.app.content.IterXRShell
+import com.iterxr.app.state.IterXRAppState
 import com.pico.spatial.ui.design.PicoTheme
 import com.pico.spatial.ui.foundation.dsl.DefaultWindowContainer
 import com.pico.spatial.ui.foundation.dsl.SpatialAppScope
-import com.iterxr.app.content.HomePage
 
 fun mainApp(scope: SpatialAppScope) =
     with(scope) {
+        val appState = IterXRAppState()
+
         DefaultWindowContainer {
             PicoTheme {
-                HomePage()
+                IterXRShell(state = appState)
             }
         }
     }
