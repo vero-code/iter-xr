@@ -30,7 +30,10 @@ See [DESIGN.md](DESIGN.md) for the full design record and roadmap.
 - `app/src/main/java/com/iterxr/app/content/ExploreCastlesPage.kt` — SpatialUI booking studio (`SearchField`, regional `ToggleableChip`, `SegmentControl` lighting mood, suite selector, `NumberField` steppers, checkout, *Inspect in 3D*)
 - `app/src/main/java/com/iterxr/app/content/ConciergePage.kt` — Frontier AI Royal Concierge (Live Gemini 2.5 Flash via `BuildConfig.GEMINI_API_KEY` or in-app BYOK `API Key` drawer + instant Offline Demo Mode + *Launch in 3D & Studio* spatial trigger)
 - `app/src/main/java/com/iterxr/app/content/MyJourneysPage.kt` — Confirmed Royal Pass cards (`ITER-...`) with inspect-in-3D/cancel actions
+- `app/src/main/java/com/iterxr/app/audio/RoyalAudioEngine.kt` — Zero-asset procedural harmonic `AudioTrack` synthesizer (harp Royal Pass chime, crystalline 3D beacon ping, Morning/Sunset/Night cues)
+- `app/src/main/res/values/drawables_3d.xml` — Custom Display-P3 2-layer 3D launcher icon & SDF resources generated via `pico-cli project icon create`
 - `app/src/main/AndroidManifest.xml` — `INTERNET` permission + Planar `WindowContainer` metadata (`IterXRMainWindow`, `1160x700dp`, material background enabled)
+- `README.md` — Judge-facing English documentation (features, architecture, PICO Emulator build/run steps, Gemini BYOK / Offline Demo Mode walkthrough, Agentic Workflow summary)
 - `app/src/test/java/com/iterxr/app/IterXRStateTest.kt` & `GeminiConciergeClientTest.kt` — 8 JVM unit tests for filters, pricing, Royal Passes, Gemini JSON envelope/fence parsing, value clamping, and smart offline intent extraction
 - `app/build.gradle.kts` & `gradle/libs.versions.toml` — Gradle config (`compileSdk/minSdk/targetSdk = 35`, Spatial BOM `6.3.4`, `arm64-v8a`)
 
@@ -50,10 +53,14 @@ See [DESIGN.md](DESIGN.md) for the full design record and roadmap.
   pico-cli.cmd emulator stop --adb-device emulator-5554 --format json
   ```
 
-## Verified Baseline (Milestone 4)
+## Verified Baseline (Milestone 5 — Submission Ready)
 - `./gradlew.bat assembleDebug testDebugUnitTest` passed (all 8 unit tests across `IterXRStateTest` and `GeminiConciergeClientTest` green).
-- SpatialUI check passed across all 15 Gradle/Kotlin files (zero Material/Material3 imports or hardcoded UI hex colors).
-- Verified end-to-end on `IterXR_Dev` (`emulator-5554`): AI Concierge tab → alpine preset (*Burg Falkenstein*) → *Launch in 3D & Studio* switched *Explore* to *Burg Falkenstein* (*Vaulted Thermal Sanctuary*, Morning, 3 nights, €1800) AND opened the transparent 3D `CastleVolume` displaying snow-capped alpine peaks, thermal terrace, suite beacon, and AI Tip; zero crash-buffer entries.
+- SpatialUI check passed across all 16 Gradle/Kotlin files (zero Material/Material3 imports or hardcoded UI hex colors).
+- Custom Display-P3 2-layer 3D launcher icon passed `check_icon_quality.py` (`PASS`) and `pico-cli project icon create` (`SUCCESS`).
+- Spatial Accessibility passed BOTH `pico-cli accessibility project-audit` (`0` errors, `0` warnings, `2/2` contracted) AND `pico-cli accessibility runtime-audit` on `IterXR_Dev` (`177` nodes, `4` windows, `2/2` required components discovered, `0` errors, `0` warnings).
+- Verified end-to-end on `IterXR_Dev` (`emulator-5554`): custom 3D castle launcher icon visible in dock, *Audio On* toggle & *RoyalAudioEngine* chime on *Issue Royal Pass*, transparent 3D `CastleVolume` showcase, and zero crash-buffer entries.
 
-## Natural Next Evolution Paths
-1. **Milestone 5 — Polish & Submission:** Spatial ambient audio (hearth/wind/chimes), custom layered 3D launcher icon (`pico-project-icon`), `spatial-accessibility` project/runtime audits, `README.md`, GitHub Release APK, and <3 min emulator demo video.
+## Remaining Submission Deliverables
+1. Attach `app/build/outputs/apk/debug/app-debug.apk` to a GitHub Release on `vero-code/iter-xr`.
+2. Record a <3 min YouTube demo video directly from PICO Emulator (`IterXR_Dev`) showcasing all 4 castles, 3D volumetric inspection, Frontier AI Royal Concierge, and the Agentic Workflow.
+3. Submit on Devpost (and optional social post tagging `@PICOXR` + `#PICOSpaceProgram` for *Most Viral on Social*).

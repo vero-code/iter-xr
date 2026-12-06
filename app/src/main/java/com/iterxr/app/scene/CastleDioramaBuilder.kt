@@ -201,20 +201,6 @@ object CastleDioramaBuilder {
             else -> buildValombreChateau(turntable, windowMaterials)
         }
 
-        // Attach broad drag collider on turntable base so user can drag anywhere on the diorama
-        val baseCollider = Entity().apply {
-            setName("castle_drag_collider")
-            components[TransformComponent::class.java]?.setPosition(Vector3(0f, 0.06f, 0f))
-            components.set(
-                CollisionComponent(
-                    collisionShape = listOf(ShapeResource.createBox(Vector3(0.32f, 0.16f, 0.32f))),
-                    physicsMaterial = PhysicsMaterialResource(),
-                ),
-            )
-            components.set(InteractableComponent())
-        }
-        turntable.addChild(baseCollider)
-
         // Create 3 interactive 3D Suite Hotspot Beacons mapped to castle.suites
         val hotspots = castle.suites.mapIndexed { index, suite ->
             val pos = hotspotPositions.getOrElse(index) { Vector3((index - 1) * 0.08f, 0.19f, 0f) }

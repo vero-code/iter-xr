@@ -23,6 +23,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -30,8 +31,14 @@ import com.iterxr.app.data.LightingMood
 import com.iterxr.app.scene.CastleDioramaBuilder
 import com.iterxr.app.scene.CastleDioramaRig
 import com.iterxr.app.state.IterXRAppState
+import com.pico.spatial.core.ecs.AccessibilityComponent
 import com.pico.spatial.core.ecs.AttachmentPanelComponent
+import com.pico.spatial.core.ecs.CollisionComponent
+import com.pico.spatial.core.ecs.Entity
+import com.pico.spatial.core.ecs.InteractableComponent
 import com.pico.spatial.core.ecs.TransformComponent
+import com.pico.spatial.core.ecs.resource.PhysicsMaterialResource
+import com.pico.spatial.core.ecs.resource.ShapeResource
 import com.pico.spatial.core.math.Vector3
 import com.pico.spatial.ui.design.Button
 import com.pico.spatial.ui.design.ButtonDefaults
@@ -45,6 +52,7 @@ import com.pico.spatial.ui.design.itemContentPadding
 import com.pico.spatial.ui.design.textStyle
 import com.pico.spatial.ui.foundation.content.SpatialView
 import com.pico.spatial.ui.foundation.content.panelSize
+import com.pico.spatial.ui.foundation.content.setAccessibilityActions
 import com.pico.spatial.ui.foundation.gesture.TargetEntity
 import com.pico.spatial.ui.foundation.gesture.detectSpatialDragGesture
 import com.pico.spatial.ui.foundation.gesture.detectSpatialTapGesture
@@ -79,7 +87,6 @@ fun CastleVolumePage(state: IterXRAppState) {
         }
     }
 
-    val hudPanelId = "castle_hud_panel"
     val hudPanelSize = panelSize(620.dp, Dp.Unspecified)
 
     key(castle.id) {
@@ -123,7 +130,7 @@ fun CastleVolumePage(state: IterXRAppState) {
                 },
             attachments = {
                 AttachmentPanel(
-                    id = hudPanelId,
+                    id = "castle_hud_panel",
                     size = hudPanelSize,
                     alignment = AttachmentPanelComponent.Alignment.CENTER,
                 ) {
@@ -252,10 +259,71 @@ fun CastleVolumePage(state: IterXRAppState) {
                 rig = built
                 content.addEntity(built.root)
 
-                attachments.entity(hudPanelId)?.let { panel ->
+                val dioramaHandle = Entity()
+                dioramaHandle.setName("castle_drag_collider")
+                dioramaHandle.components[TransformComponent::class.java]?.setPosition(Vector3(0f, 0.06f, 0f))
+                dioramaHandle.components.set(
+                    CollisionComponent(
+                        collisionShape = listOf(ShapeResource.createBox(Vector3(0.32f, 0.16f, 0.32f))),
+                        physicsMaterial = PhysicsMaterialResource(),
+                    ),
+                )
+                dioramaHandle.components.set(InteractableComponent())
+                dioramaHandle.components.set(
+                    AccessibilityComponent(
+                        label = "3D Castle Diorama",
+                        value = "${castle.name} · ${mood.label}",
+                    ).apply {
+                        isAccessibilityElement = true
+                    },
+                )
+                built.turntable.addChild(dioramaHandle)
+                content.setAccessibilityActions(
+                    entity = dioramaHandle,
+                    semanticId = "castle.diorama",
+                ) {
+                    onClick(label = "Rotate 3D Castle") {
+                        autoSpin = false
+                        yawDegrees = (yawDegrees + 45f) % 360f
+                        true
+                    }
+                    customActions = listOf(
+                        CustomAccessibilityAction("Toggle Auto-Spin") {
+                            autoSpin = !autoSpin
+                            true
+                        },
+                        CustomAccessibilityAction("Toggle Zoom") {
+                            scaleFactor = if (scaleFactor < 1.85f) 1.95f else 1.45f
+                            true
+                        },
+                    )
+                }
+
+                attachments.entity("castle_hud_panel")?.let { panel ->
                     panel.components[TransformComponent::class.java]?.setPosition(
                         Vector3(0f, -0.22f, 0.14f),
                     )
+                    panel.components.set(
+                        AccessibilityComponent(
+                            label = "Castle 3D Controls",
+                            value = castle.name,
+                        ).apply {
+                            isAccessibilityElement = true
+                        },
+                    )
+                    content.setAccessibilityActions(
+                        entity = panel,
+                        semanticId = "castle.hud_controls",
+                    ) {
+                        customActions = listOf(
+                            CustomAccessibilityAction("Reset 3D View") {
+                                autoSpin = true
+                                yawDegrees = -24f
+                                scaleFactor = 1.65f
+                                true
+                            },
+                        )
+                    }
                     built.root.addChild(panel)
                 }
             },

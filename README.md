@@ -64,7 +64,7 @@ app/src/main/java/com/iterxr/app/
 
 ### 1. Clone & Build
 ```bash
-git clone https://github.com/sf/iter-xr.git
+git clone https://github.com/vero-code/iter-xr.git
 cd iter-xr
 ./gradlew assembleDebug testDebugUnitTest
 ```
