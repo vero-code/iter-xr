@@ -82,7 +82,7 @@ fun ConciergePage(state: IterXRAppState) {
                 )
                 Text(
                     text = if (state.hasLiveApiKey) {
-                        "Frontier Gemini 2.5 Flash connected — structured JSON drives the 3D castle diorama"
+                        "Frontier Gemini AI connected — structured JSON drives the 3D castle diorama"
                     } else {
                         "Instant Offline Demo Mode active — add a Gemini API key anytime for live Frontier AI"
                     },
@@ -96,7 +96,7 @@ fun ConciergePage(state: IterXRAppState) {
             ) {
                 Chip(
                     label = {
-                        Text(if (state.hasLiveApiKey) "Live · Gemini 2.5 Flash" else "Offline Demo Mode")
+                        Text(if (state.hasLiveApiKey) "Live · Gemini AI" else "Offline Demo Mode")
                     },
                     onClick = null,
                 )

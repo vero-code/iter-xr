@@ -19,8 +19,8 @@ Why book a historic castle on a flat 2D screen when you can float its 3D miniatu
    - **Burg Falkenstein** *(Tyrolean Alps, Austria)* — Stepped alpine granite cliff flanked by snow-capped mountain peaks, red-roofed citadel, summit clocktower, and a glowing turquoise mineral thermal bath terrace.
    - **Castello di Solterra** *(Tuscany, Italy)* — Golden ochre hilltop cloister, terracotta tiled roofs, soaring Campanile bell tower, and slender cypress trees.
    - **Interactive 3D Suite Hotspots & Live Atmosphere Lighting**: Every castle features 3 clickable 3D glowing suite beacons (`CollisionComponent` + `InteractableComponent` + `HoverEffectComponent`) synced bidirectionally with *Explore*, drag-to-orbit rotation, smooth auto-turntable, zoom, a floating glassmorphic 3D **`AttachmentPanel`** HUD, and real-time **Morning / Sunset / Torchlit Night** PBR + emissive window lighting.
-3. **Frontier AI Royal Concierge (`Gemini 2.5 Flash` + Instant Offline Demo Mode)**
-   - Powered by Google **Gemini 2.5 Flash** (`responseMimeType = "application/json"`) via a zero-dependency REST client (`GeminiConciergeClient.kt`).
+3. **Frontier AI Royal Concierge (Google Gemini API + Instant Offline Demo Mode)**
+   - Powered by Google's **Gemini API** (`responseMimeType = "application/json"`) via a zero-dependency REST client (`GeminiConciergeClient.kt`) with dynamic latest-model discovery.
    - Instead of a plain chat box, the Frontier AI outputs **structured spatial actions** (`castleId`, `suiteId`, `recommendedMood`, `recommendedNights`, `recommendedGuests`, `rationale`, `spatialHighlightNote`, `itineraryDays`).
    - Clicking **Launch in 3D & Studio** switches the booking studio, launches the transparent 3D `CastleVolume` beside it, switches lighting/suite beacons to match Gemini's plan, and pins the AI's architectural **AI Tip** directly onto the 3D HUD panel.
    - **Zero-friction Judge Testing**: Works out-of-the-box in smart **Offline Demo Mode** (extracting nights, guests, mood, and family suite sizing from custom prompts), and also lets anyone paste a live Gemini API key directly inside the in-app **API Key** drawer (or at build time via `secrets.properties`).
@@ -42,7 +42,7 @@ app/src/main/java/com/iterxr/app/
 ├── data/CastleData.kt            # 4 curated European castles × 3 suites, moods, itineraries, AI presets
 ├── ai/
 │   ├── SimpleJson.kt             # Zero-dependency RFC-8259 JSON parser/serializer
-│   └── GeminiConciergeClient.kt  # Live Gemini 2.5 Flash structured JSON client + Offline Demo fallback
+│   └── GeminiConciergeClient.kt  # Live Gemini API structured JSON client + Offline Demo fallback
 ├── scene/CastleDioramaBuilder.kt # Procedural Spatial ECS 3D castle dioramas, PBR lights, 3D suite beacons
 ├── audio/RoyalAudioEngine.kt     # Procedural harmonic soundscape feedback engine
 └── content/
@@ -78,7 +78,7 @@ $env:JAVA_HOME = "$env:USERPROFILE\.pico\primer-cli\jdk\jdk-21.0.13.1+2"
 The installable APK is written to:
 `app/build/outputs/apk/debug/app-debug.apk`
 
-### 2. Optional: Enable Live Gemini 2.5 Flash at Build Time or Runtime
+### 2. Optional: Enable Live Gemini AI at Build Time or Runtime
 - **At runtime (easiest for judges):** Open the **AI Concierge** tab → click **API Key** → paste a Google AI Studio Gemini key (`AIza...`) → click **Save Key**.
 - **At build time:** Add `GEMINI_API_KEY=your_key_here` to a local `secrets.properties` (gitignored) before building.
 - **No key needed:** Leave blank to test immediately in **Offline Demo Mode** with full spatial 3D actions and smart prompt parsing.

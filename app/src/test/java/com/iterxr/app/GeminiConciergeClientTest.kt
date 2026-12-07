@@ -56,7 +56,21 @@ class GeminiConciergeClientTest {
         assertEquals(3, suggestion.recommendedGuests)
         assertEquals(2, suggestion.customItineraryDays.size)
         assertTrue(suggestion.spatialHighlightNote.contains("West Cliff Wing"))
-        assertEquals("Live · Gemini 2.5 Flash", suggestion.sourceLabel)
+        assertEquals("Live · Gemini AI", suggestion.sourceLabel)
+    }
+
+    @Test
+    fun selectsNewestGenerateContentModelDynamically() {
+        val modelsResponse = """
+            {
+              "models": [
+                {"name": "models/gemini-2.0-flash", "supportedGenerationMethods": ["generateContent"]},
+                {"name": "models/gemini-3.8-flash", "supportedGenerationMethods": ["generateContent"]},
+                {"name": "models/gemini-embedding-001", "supportedGenerationMethods": ["embedContent"]}
+              ]
+            }
+        """.trimIndent()
+        assertEquals("gemini-3.8-flash", GeminiConciergeClient.pickBestModelFromListJson(modelsResponse))
     }
 
     @Test

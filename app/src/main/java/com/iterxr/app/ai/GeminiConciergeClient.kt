@@ -19,14 +19,19 @@ sealed class ConciergeResult {
 }
 
 object GeminiConciergeClient {
-    const val DEFAULT_MODEL = "gemini-2.5-flash"
+    private const val MODELS_LIST_URL =
+        "https://generativelanguage.googleapis.com/v1beta/models?key=%s"
     private const val ENDPOINT_TEMPLATE =
         "https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent?key=%s"
+    private const val FALLBACK_MODEL_ALIAS = "gemini-flash-latest"
+
+    @Volatile
+    private var cachedLiveModel: String? = null
 
     suspend fun curateStay(
         userPrompt: String,
         apiKey: String,
-        model: String = DEFAULT_MODEL,
+        model: String? = null,
     ): ConciergeResult {
         val trimmedPrompt = userPrompt.trim()
         if (trimmedPrompt.isEmpty()) {
@@ -46,8 +51,13 @@ object GeminiConciergeClient {
 
         return withContext(Dispatchers.IO) {
             try {
+                val targetModel = model?.trim()?.takeIf { it.isNotEmpty() }
+                    ?: cachedLiveModel
+                    ?: resolveLatestAvailableModel(cleanKey)?.also { cachedLiveModel = it }
+                    ?: FALLBACK_MODEL_ALIAS
+
                 val requestBody = buildGeminiRequestJson(trimmedPrompt)
-                val url = URL(String.format(ENDPOINT_TEMPLATE, model, cleanKey))
+                val url = URL(String.format(ENDPOINT_TEMPLATE, targetModel, cleanKey))
                 val conn = (url.openConnection() as HttpURLConnection).apply {
                     requestMethod = "POST"
                     connectTimeout = 12_000
@@ -68,6 +78,7 @@ object GeminiConciergeClient {
                 conn.disconnect()
 
                 if (status !in 200..299) {
+                    cachedLiveModel = null
                     val errMsg = extractApiError(rawResponse) ?: "HTTP $status"
                     return@withContext ConciergeResult.OfflineFallback(
                         suggestion = buildSmartOfflineSuggestion(trimmedPrompt),
@@ -80,7 +91,7 @@ object GeminiConciergeClient {
                 val parsed = parseStructuredSuggestion(
                     rawModelJson = contentText,
                     originalPrompt = trimmedPrompt,
-                    sourceLabel = "Live · Gemini 2.5 Flash",
+                    sourceLabel = "Live · Gemini AI",
                 )
                 ConciergeResult.LiveSuccess(parsed)
             } catch (e: Exception) {
@@ -90,6 +101,74 @@ object GeminiConciergeClient {
                 )
             }
         }
+    }
+
+    private fun resolveLatestAvailableModel(apiKey: String): String? {
+        return try {
+            val url = URL(String.format(MODELS_LIST_URL, apiKey))
+            val conn = (url.openConnection() as HttpURLConnection).apply {
+                requestMethod = "GET"
+                connectTimeout = 8_000
+                readTimeout = 10_000
+            }
+            val status = conn.responseCode
+            val body = if (status in 200..299) {
+                conn.inputStream.use { input ->
+                    BufferedReader(InputStreamReader(input, Charsets.UTF_8)).readText()
+                }
+            } else {
+                ""
+            }
+            conn.disconnect()
+            if (body.isEmpty()) return null
+            pickBestModelFromListJson(body)
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    internal fun pickBestModelFromListJson(listJson: String): String? {
+        val root = SimpleJson.asObject(SimpleJson.parse(listJson)) ?: return null
+        val models = SimpleJson.asArray(root["models"]) ?: return null
+        val candidates = models.mapNotNull { item ->
+            val obj = SimpleJson.asObject(item) ?: return@mapNotNull null
+            val rawName = SimpleJson.asString(obj["name"]) ?: return@mapNotNull null
+            val shortName = rawName.removePrefix("models/")
+            val methods = SimpleJson.asArray(obj["supportedGenerationMethods"])
+                ?.mapNotNull { SimpleJson.asString(it) }
+                .orEmpty()
+            val supportsGenerate = "generateContent" in methods
+            val lower = shortName.lowercase()
+            val isTextGemini = lower.startsWith("gemini-") &&
+                !lower.contains("embedding") &&
+                !lower.contains("imagen") &&
+                !lower.contains("veo") &&
+                !lower.contains("tts") &&
+                !lower.contains("audio") &&
+                !lower.contains("live")
+            if (supportsGenerate && isTextGemini) shortName else null
+        }
+        if (candidates.isEmpty()) return null
+
+        // Prefer the highest-version general Flash model, otherwise highest-version Gemini model
+        val versionRegex = Regex("""gemini-(\d+)(?:\.(\d+))?""")
+        fun score(name: String): Triple<Int, Int, Int> {
+            val lower = name.lowercase()
+            val m = versionRegex.find(lower)
+            val major = m?.groupValues?.get(1)?.toIntOrNull() ?: 0
+            val minor = m?.groupValues?.get(2)?.toIntOrNull() ?: 0
+            val tierBonus = when {
+                lower.contains("flash") && !lower.contains("lite") -> 3
+                lower.contains("pro") -> 2
+                else -> 1
+            }
+            val stableBonus = if (!lower.contains("exp") && !lower.contains("preview")) 1 else 0
+            return Triple(major * 100 + minor, tierBonus, stableBonus)
+        }
+
+        return candidates.maxWithOrNull(
+            compareBy<String>({ score(it).first }, { score(it).second }, { score(it).third }),
+        )
     }
 
     internal fun buildGeminiRequestJson(userPrompt: String): String {
@@ -164,7 +243,7 @@ object GeminiConciergeClient {
     internal fun parseStructuredSuggestion(
         rawModelJson: String,
         originalPrompt: String,
-        sourceLabel: String = "Live · Gemini 2.5 Flash",
+        sourceLabel: String = "Live · Gemini AI",
     ): ConciergeSuggestion {
         val cleaned = stripMarkdownCodeFence(rawModelJson)
         val obj = SimpleJson.asObject(SimpleJson.parse(cleaned))
