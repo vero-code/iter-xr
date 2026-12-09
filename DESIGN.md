@@ -34,6 +34,8 @@ Frame Design Record
 3. **Burg Falkenstein** — Tyrolean Alps, Austria (14th c.) · Cliffside alpine stronghold, snow peaks, Eagle's Nest Suite & thermal bath.
 4. **Castello di Solterra** — Tuscany, Italy (12th c.) · Sun-drenched hilltop citadel, cypress courtyard, Underground Wine Vault.
 
+Each fictional destination has original landscape concept art in the Explore detail view, with suite-specific illustrated previews in the suite selectors. These are explicitly presented as concept art rather than photographs of real properties.
+
 ## 4. Incremental Delivery Roadmap
 1. **Milestone 1 — Runnable Foundation:** Scaffold `com.iterxr.app` (`--template planar`), verify SpatialUI-only (`PicoTheme`, zero Material), build APK, install & launch in `IterXR_Dev`.
 2. **Milestone 2 — SpatialUI Discovery & Booking Studio:** `TabBar` navigation (*Explore*, *AI Concierge*, *My Journeys*), filterable castle gallery, detailed suite inspector, interactive booking flow, and saved Royal Passes.

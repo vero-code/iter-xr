@@ -293,6 +293,14 @@ fun ExploreCastlesPage(state: IterXRAppState) {
                         )
                     }
 
+                            CastleHeroArtwork(
+                                castleId = selectedCastle.id,
+                                castleName = selectedCastle.name,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(172.dp),
+                            )
+
                     Text(
                         text = selectedCastle.description,
                         style = PicoTheme.typography.bodyMediumMultiline,
@@ -383,6 +391,13 @@ fun ExploreCastlesPage(state: IterXRAppState) {
                                         modifier = Modifier.fillMaxWidth(),
                                         verticalArrangement = Arrangement.spacedBy(2.dp),
                                     ) {
+                                        SuiteConceptArtwork(
+                                            castleId = selectedCastle.id,
+                                            suiteId = suite.id,
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .height(72.dp),
+                                        )
                                         Text(
                                             text = suite.name,
                                             style = PicoTheme.typography.labelMedium,
