@@ -1,8 +1,16 @@
 # IterXR — Spatial Castle Stays for PICO OS 6
 
+[![Kotlin](https://img.shields.io/badge/Kotlin-2.1.20-7F52FF?logo=kotlin&logoColor=white)](https://kotlinlang.org/)
+[![Android](https://img.shields.io/badge/Android-SDK_35-3DDC84?logo=android&logoColor=white)](https://developer.android.com/)
+[![PICO Spatial SDK](https://img.shields.io/badge/PICO_Spatial_SDK-6.3.4-222222)](https://developer.picoxr.com/)
+[![Gemini API](https://img.shields.io/badge/Gemini_API-AI-4285F4?logo=googlegemini&logoColor=white)](https://ai.google.dev/)
+[![Gradle](https://img.shields.io/badge/Gradle-8.13-02303A?logo=gradle&logoColor=white)](https://gradle.org/)
+
 > ***Iter*** *(Latin: journey, path, voyage)* — A spatial-native European castle discovery, 3D miniature architecture showcase, and Frontier AI Royal Concierge built for **PICO OS 6** (**Android Track — Kotlin / PICO Spatial SDK 6.3.4**).
 
 Built for the **PICO Space Program: Build with AI** hackathon (**Best Android Track Submission**, **Best Use of Frontier Models**, and **Best Use of Agentic Workflow**).
+
+[![Watch the IterXR demo](https://img.youtube.com/vi/0elQWuNM19E/hqdefault.jpg)](https://youtu.be/0elQWuNM19E)
 
 ---
 
